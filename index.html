@@ -427,12 +427,34 @@ body.locked .topbar{display:none}
 .sw.on{outline:2px solid var(--gold)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* ===== INTRO SPLASH full-screen ===== */
-#introSplash{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center}
-#introSplash.hidden{display:none}
+/* ===== INTRO SPLASH full-screen + welcome animation ===== */
+#introSplash{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#introSplash.hidden{display:none!important}
 #introSplash video{width:100%;height:100%;object-fit:cover;background:#000}
-#introSkip{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2;padding:10px 18px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:14px;backdrop-filter:blur(8px)}
+#introSplash .ibar-t,#introSplash .ibar-b{position:absolute;left:0;right:0;height:11vh;background:#000;z-index:2;pointer-events:none}
+#introSplash .ibar-t{top:0;transform-origin:top;animation:ibarIn .9s cubic-bezier(.2,.8,.2,1) both}
+#introSplash .ibar-b{bottom:0;transform-origin:bottom;animation:ibarIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ibarIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+#introWelcome{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px calc(14vh + env(safe-area-inset-bottom));pointer-events:none;text-align:center}
+#introWelcome .iw-logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#8b6bff,#5b3fd4);display:grid;place-items:center;box-shadow:0 12px 40px rgba(139,107,255,.45);margin-bottom:18px;opacity:0;animation:iwPop 1s .6s cubic-bezier(.2,1.2,.3,1) both}
+#introWelcome .iw-logo svg{width:34px;height:34px}
+#introWelcome h2{margin:0;font-family:var(--display),sans-serif;font-weight:800;font-size:clamp(28px,8vw,44px);letter-spacing:-.03em;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.7);opacity:0;animation:iwUp 1s 1.1s cubic-bezier(.2,.9,.2,1) both}
+#introWelcome p{margin:10px 0 0;color:rgba(255,255,255,.82);font-size:15px;max-width:28ch;opacity:0;animation:iwUp 1s 1.55s cubic-bezier(.2,.9,.2,1) both}
+@keyframes iwPop{0%{opacity:0;transform:scale(.5) rotate(-8deg)}70%{transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes iwUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+#introSkip{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;padding:10px 18px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:14px;backdrop-filter:blur(8px);opacity:0;animation:iwUp .7s 2.2s both;transition:background .2s,transform .15s}
 #introSkip:active{transform:scale(.97)}
+#introSkip:hover{background:rgba(0,0,0,.75)}
+
+#introSound{position:absolute;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;padding:10px 16px;border-radius:99px;background:rgba(139,107,255,.85);color:#fff;border:1px solid rgba(255,255,255,.3);font-weight:700;font-size:13px;backdrop-filter:blur(8px);display:none;align-items:center;gap:6px;box-shadow:0 6px 24px rgba(139,107,255,.4)}
+#introSound.show{display:flex;animation:iwUp .5s both}
+#introSound:active{transform:scale(.97)}
+
+/* fade out ya splash */
+#introSplash.outro{animation:splashOut .7s ease forwards}
+@keyframes splashOut{to{opacity:0;transform:scale(1.04)}}
 
 </style>
 </head>
@@ -441,6 +463,16 @@ body.locked .topbar{display:none}
 <!-- INTRO SPLASH -->
 <div id="introSplash" class="hidden" aria-hidden="true">
   <video id="introVideo" playsinline muted preload="auto"></video>
+  <div class="ibar-t"></div>
+  <div class="ibar-b"></div>
+  <div id="introWelcome">
+    <div class="iw-logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="M12 9.5v13l11-6.5z" fill="#ffc857"/></svg>
+    </div>
+    <h2>Prosper Movies</h2>
+    <p>Karibu. Filamu na series zako mahali pamoja.</p>
+  </div>
+  <button type="button" id="introSound" aria-label="Washa sauti">🔊 Washa sauti</button>
   <button type="button" id="introSkip">Ruka ⏭</button>
 </div>
 
@@ -4266,12 +4298,18 @@ function finishIntroSplash() {
   const splash = $("introSplash");
   const vid = $("introVideo");
   if (vid) {
-    try { vid.pause(); vid.removeAttribute("src"); vid.load(); } catch (e) {}
+    try { vid.pause(); } catch (e) {}
   }
-  if (splash) {
+  if (!splash) return;
+  splash.classList.add("outro");
+  setTimeout(() => {
     splash.classList.add("hidden");
+    splash.classList.remove("outro");
     splash.setAttribute("aria-hidden", "true");
-  }
+    if (vid) {
+      try { vid.removeAttribute("src"); vid.load(); } catch (e) {}
+    }
+  }, 680);
 }
 
 async function showIntroSplash() {
@@ -4302,7 +4340,6 @@ async function showIntroSplash() {
   splash.classList.remove("hidden");
   splash.setAttribute("aria-hidden", "false");
 
-  vid.muted = true;
   vid.playsInline = true;
   vid.loop = false;
   vid.src = url;
@@ -4311,10 +4348,42 @@ async function showIntroSplash() {
   vid.onerror = () => finishIntroSplash();
   if (skip) skip.onclick = () => finishIntroSplash();
 
+  const soundBtn = $("introSound");
+  const enableSound = () => {
+    vid.muted = false;
+    vid.volume = 1;
+    if (soundBtn) soundBtn.classList.remove("show");
+    // jaribu tena play ikiwa ilikuwa paused
+    vid.play().catch(() => {});
+  };
+  if (soundBtn) {
+    soundBtn.onclick = (e) => { e.stopPropagation(); enableSound(); };
+  }
+
+  // Jaribu kucheza NA SAUTI kwanza (default)
+  vid.muted = false;
+  vid.volume = 1;
   try {
     await vid.play();
+    // Imefanikiwa na sauti
+    if (soundBtn) soundBtn.classList.remove("show");
   } catch (e) {
-    finishIntroSplash();
+    // Browser imezuia sauti → anza muted, onyesha kitufe cha washa sauti
+    vid.muted = true;
+    try {
+      await vid.play();
+      if (soundBtn) soundBtn.classList.add("show");
+      // Gusa popote kwenye splash → washa sauti
+      const once = () => {
+        enableSound();
+        splash.removeEventListener("click", once);
+        splash.removeEventListener("touchstart", once);
+      };
+      splash.addEventListener("click", once, { passive: true });
+      splash.addEventListener("touchstart", once, { passive: true });
+    } catch (e2) {
+      finishIntroSplash();
+    }
   }
 }
 
