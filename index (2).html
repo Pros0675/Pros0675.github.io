@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0a14">
+<script>(function(){try{if(localStorage.getItem("pm_layout")==="desktop"){var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.setAttribute("content","width=1280, viewport-fit=cover");}}catch(e){}try{var t=localStorage.getItem("pm_theme");if(t&&t!=="violet")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Prosper Movies">
+<meta property="og:description" content="Tazama filamu na series, hifadhi unazopenda.">
+<meta property="og:type" content="website">
+<meta name="description" content="Prosper Movies — tazama filamu na series, hifadhi unazopenda.">
+<title>Prosper Movies</title>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body class="locked">
+
+<!-- INTRO SPLASH -->
+<div id="introSplash" class="hidden" aria-hidden="true">
+  <video id="introVideo" playsinline muted preload="auto"></video>
+  <div class="ibar-t"></div>
+  <div class="ibar-b"></div>
+  <div id="introWelcome">
+    <div class="iw-logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="M12 9.5v13l11-6.5z" fill="#ffc857"/></svg>
+    </div>
+    <h2>Prosper Movies</h2>
+    <p>Karibu. Filamu na series zako mahali pamoja.</p>
+  </div>
+  <button type="button" id="introSound" aria-label="Washa sauti">🔊 Washa sauti</button>
+  <button type="button" id="introSkip">Ruka ⏭</button>
+</div>
+
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<div id="notif" class="notif" role="alert">
+  <div class="notif-ic">🔔</div>
+  <div class="notif-body"><b id="notifTitle"></b><span id="notifText"></span></div>
+  <button type="button" id="notifX" aria-label="Funga">✕</button>
+</div>
+
+<div id="adLayer" class="adlayer hidden">
+  <div class="adhead"><span>Tangazo</span><span id="adCount"></span></div>
+  <iframe id="adFrame" title="Tangazo" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no"></iframe>
+  <button type="button" id="adSkip" class="ghost hidden">Ruka tangazo ⏭</button>
+</div>
+
+<section id="gate" class="gate">
+  <div class="landing-logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b6bff"/><path d="M12 9.5v13l11-6.5z" fill="#ffc857"/></svg>
+    <span>Prosper<b>Movies</b></span>
+  </div>
+  <h1>Ingia ili kuendelea</h1>
+  <p id="gateText">Inapakia...</p>
+  <button id="gateDevices" type="button" class="hidden">Dhibiti vifaa</button>
+  <div class="feats">
+    <div class="feat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>
+      <div><b>Filamu na series</b><span>Tazama kwa mpangilio wa season, na sehemu za connection.</span></div>
+    </div>
+    <div class="feat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div><b>Endelea ulipoishia</b><span>Video inakumbuka ulipofika, ukiwa umeingia kwenye akaunti yako.</span></div>
+    </div>
+    <div class="feat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <div><b>Malipo rahisi</b><span>Filamu za kulipia zinafunguka baada ya malipo ya Tigo Pesa kuthibitishwa.</span></div>
+    </div>
+  </div>
+  <form id="gateForm" class="gate-form hidden">
+    <input id="gEmail" type="email" placeholder="Barua pepe" autocomplete="email" required>
+    <input id="gPassword" type="password" placeholder="Nenosiri" minlength="6" autocomplete="current-password" required>
+    <button id="gSubmit" type="submit">Ingia</button>
+    <button id="gToggle" type="button" class="ghost">Tengeneza akaunti</button>
+    <button id="gReset" type="button" class="ghost sm">Nimesahau nenosiri</button>
+  </form>
+  <div class="footlinks"><a href="privacy.html">Faragha</a><a href="terms.html">Masharti</a></div>
+</section>
+
+<!-- SIDEBAR (desktop) -->
+<aside class="side-nav" aria-label="Menyu ya upande">
+  <div class="side-brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b6bff"/><path d="M12 9.5v13l11-6.5z" fill="#ffc857"/></svg>
+    <span>PROSPER<b style="color:var(--gold)">MOVIES</b></span>
+  </div>
+  <button type="button" data-view="Home" class="on">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></svg>
+    Mwanzo
+  </button>
+  <button type="button" data-browse="movies">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/></svg>
+    Filamu
+  </button>
+  <button type="button" data-browse="series">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/></svg>
+    Series
+  </button>
+  <button type="button" data-view="Saved">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+    Hifadhi
+  </button>
+  <button type="button" data-view="Chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
+    Chat
+  </button>
+  <button type="button" id="sidePremiumBtn">
+    <svg viewBox="0 0 24 24" fill="currentColor" style="color:var(--gold)"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>
+    Premium
+  </button>
+  <button type="button" id="sideSettingsBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.8-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    Mipangilio
+  </button>
+  <div class="side-gap"></div>
+  <div class="side-premium">
+    <span>👑</span>
+    <b>Jiunge na Premium</b>
+    <span>Uone zaidi, bila matangazo mengi.</span>
+    <button type="button" id="sideUpgradeBtn">Boresha Sasa</button>
+  </div>
+  <div class="side-dark">
+    <span>🌙 Giza kabisa</span>
+    <label class="switch"><input type="checkbox" id="darkSw" aria-label="Giza kabisa"><span></span></label>
+  </div>
+</aside>
+
+<div class="topbar">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b6bff"/><path d="M12 9.5v13l11-6.5z" fill="#ffc857"/></svg>
+    Prosper<b>Movies</b>
+  </div>
+  <div class="desk-nav" aria-label="Menyu ya juu">
+  <button type="button" data-view="Home" class="on">Mwanzo</button>
+  <button type="button" data-browse="movies">Filamu</button>
+  <button type="button" data-browse="series">Series</button>
+  <button type="button" data-view="Saved">Hifadhi</button>
+</div>
+  <button type="button" class="desk-search" id="deskSearchBtn" aria-label="Tafuta">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    Tafuta filamu au series...
+  </button>
+  <button type="button" id="bellBtn" class="bell" aria-label="Taarifa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 003.4 0"/></svg>
+    <span id="bellDot" class="hidden"></span>
+  </button>
+  <button type="button" id="topUser" class="top-user" aria-label="Akaunti">
+  <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6z"/></svg>
+  <span id="topUserName">Akaunti</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M6 9l6 6 6-6"/></svg>
+</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ MWANZO ============ -->
+  <main id="viewHome" class="view active">
+    <section id="hero" class="hero">
+      <div class="hero-bg"></div>
+      <button type="button" class="hero-arrow prev" id="heroPrev" aria-label="Iliyotangulia">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<button type="button" class="hero-arrow next" id="heroNext" aria-label="Inayofuata">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+      <div class="hero-body">
+        <span class="hero-tag" id="heroTag">Karibu</span>
+        <h1 id="heroTitle">Burudani <span style="color:var(--gold)">inaanzia hapa</span></h1>
+        <p id="heroText">Gundua hadithi mpya, filamu na series unazozipenda.</p>
+        <div class="actions">
+          <button id="heroPlay" class="btn-play">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <span id="heroPlayText">Gundua sasa</span>
+          </button>
+          <button id="heroInfo" type="button" class="btn-info">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+  <span id="heroInfoText">Orodha yangu</span>
+</button>
+        </div>
+        <div class="hero-dots" id="heroDots"></div>
+      </div>
+    </section>
+
+    <section id="intro"></section>
+
+    <div class="qchips">
+      <button type="button" class="qchip" data-browse="movies"><b>🎬</b>Filamu</button>
+      <button type="button" class="qchip" data-browse="series"><b>📺</b>Series</button>
+      <button type="button" class="qchip" data-browse="connections"><b>🔗</b>Connection</button>
+    </div>
+
+    <div class="sechead hidden" id="trendWrap">
+  <h2>Zinazovuma sasa</h2>
+  <button type="button" class="seeall" data-browse="movies">Tazama zote ›</button>
+</div>
+<div id="trendGrid" class="trend hidden"></div>
+
+    <h2 id="contH" class="hidden">Endelea kutazama</h2>
+    <div id="contGrid" class="rail hidden"></div>
+
+    <h2 id="recH" class="hidden">Unaweza kupenda</h2>
+    <div id="recGrid" class="rail hidden"></div>
+
+    <div class="sechead"><h2>Filamu Zetu</h2><button type="button" class="seeall" data-browse="movies">Ona zote ›</button></div>
+    <div id="ownGrid" class="rail"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+
+    <div class="sechead"><h2>Series</h2><button type="button" class="seeall" data-browse="series">Ona zote ›</button></div>
+    <div id="seriesGrid" class="rail"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+
+    <div class="sechead"><h2>Connection</h2><button type="button" class="seeall" data-browse="connections">Ona zote ›</button></div>
+    <div id="connGrid" class="rail"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+
+    <h2>Makundi</h2>
+    <div id="genreGrid" class="tiles"><div class="sk-tile"></div><div class="sk-tile"></div><div class="sk-tile"></div><div class="sk-tile"></div></div>
+
+    <footer>
+      <div class="footlinks">
+        <a href="privacy.html">Faragha</a>
+        <a href="terms.html">Masharti</a>
+        <a href="https://wa.me/255675295764?text=Habari%2C%20nahitaji%20msaada%20wa%20Prosper%20Movies." target="_blank" rel="noopener">Msaada</a>
+      </div>
+      <div style="margin-top:8px">© <span id="yearNow"></span> Prosper Movies</div>
+    </footer>
+  </main>
+
+  <!-- ============ KUNDI ============ -->
+  <main id="viewGenre" class="view">
+    <div class="pad" style="padding-top:14px"><button type="button" class="ghost sm" id="genreBack">← Rudi</button></div>
+    <h2 id="genreTitle" class="page-title">Kundi</h2>
+    <div id="genreItems" class="grid"></div>
+  </main>
+
+  <!-- ============ ONA ZOTE ============ -->
+  <main id="viewBrowse" class="view">
+    <div class="pad" style="padding-top:14px"><button type="button" class="ghost sm" id="browseBack">← Rudi</button></div>
+    <h2 id="browseTitle" class="page-title">Filamu</h2>
+    <div id="browseChips" class="chips" style="padding:0 18px 12px"></div>
+    <div id="browseGrid" class="grid"></div>
+  </main>
+
+  <!-- ============ TAFUTA ============ -->
+  <main id="viewSearch" class="view">
+    <h2 class="page-title">Tafuta filamu</h2>
+    <form id="searchForm" class="search">
+      <input id="searchInput" type="search" placeholder="Andika jina la filamu" aria-label="Tafuta filamu" required>
+      <button type="submit">Tafuta</button>
+    </form>
+    <h2 id="sectionTitle" style="font-size:17px;margin-top:20px">Matokeo</h2>
+    <div id="movieGrid" class="grid"><div class="empty">Andika jina la filamu ili kuona matokeo.</div></div>
+  </main>
+
+  <!-- ============ CHAT ============ -->
+  <main id="viewChat" class="view">
+    <h2 class="page-title" style="margin-bottom:8px">Chat ya wote</h2>
+    <div class="seg">
+      <button type="button" id="segChat" class="on">💬 Chat</button>
+      <button type="button" id="segReq">🙋 Maombi</button>
+    </div>
+
+    <section id="chatPane">
+      <p class="muted" style="margin:0 18px 8px;font-size:13px">Heshima kwanza: matusi, links na matangazo haviruhusiwi.</p>
+      <div id="chatPin" class="chat-pin hidden"></div>
+      <div class="chat-wrap">
+        <div id="chatBox" class="chat-box">
+          <div id="chatMore" class="chat-more hidden"><button type="button" id="chatLoadMore" class="ghost sm">Pakia za zamani</button></div>
+          <div id="chatList" class="chat-list"></div>
+        </div>
+        <button type="button" id="chatDown" class="chat-down hidden" aria-label="Shuka chini">↓</button>
+      </div>
+      <div id="chatNote" class="chat-note hidden"></div>
+      <div id="replyBar" class="reply-bar hidden">
+        <div><b id="replyName"></b><span id="replyText"></span></div>
+        <button type="button" id="replyX" aria-label="Ghairi jibu">✕</button>
+      </div>
+      <div id="emojiPanel" class="emoji-panel hidden">
+        <div class="emoji-tabs">
+          <button type="button" id="emTabE" class="on">😊 Emoji</button>
+          <button type="button" id="emTabS">🖼 Stika</button>
+        </div>
+        <div id="emojiGrid" class="emoji-grid"></div>
+        <div id="stickerGrid" class="sticker-grid hidden"></div>
+      </div>
+      <form id="chatForm" class="chat-form hidden">
+        <button type="button" id="emojiBtn" class="ghost" aria-label="Emoji na stika">😊</button>
+        <textarea id="chatInput" rows="1" maxlength="300" placeholder="Andika ujumbe..." aria-label="Ujumbe"></textarea>
+        <button id="chatSend" type="submit" aria-label="Tuma">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-6.7l9-1.8-9-1.8V3.5L22 12z"/></svg>
+        </button>
+      </form>
+      <div id="chatCountRow" class="chat-count hidden"><span id="chatCount">0/300</span></div>
+    </section>
+
+    <section id="reqPane" class="hidden">
+      <p class="muted" style="margin:0 18px 10px;font-size:13px">
+        Omba filamu, series au connection unayotaka iwekwe. Wengine wanaweza kuunga mkono (👍), na zinazoongoza zinawekwa kwanza.
+      </p>
+      <div id="reqNote" class="chat-note hidden"></div>
+      <form id="reqForm" class="req-form hidden">
+        <select id="reqKind" aria-label="Aina">
+          <option value="filamu">🎬 Filamu</option>
+          <option value="series">📺 Series</option>
+          <option value="connection">🔗 Connection</option>
+        </select>
+        <input id="reqText" maxlength="140" placeholder="Mfano: Filamu ya Tarung ya 2025, sehemu ya pili" required>
+        <button id="reqSend" type="submit">Tuma ombi</button>
+      </form>
+      <div id="reqChips" class="chips" style="padding:0 18px 12px"></div>
+      <div id="reqList"></div>
+    </section>
+  </main>
+
+  <!-- ============ ZILIZOHIFADHIWA ============ -->
+  <main id="viewSaved" class="view">
+    <h2 class="page-title">Zilizohifadhiwa</h2>
+    <div id="savedGrid" class="grid"><div class="empty">Inapakia...</div></div>
+  </main>
+
+  <!-- ============ AKAUNTI ============ -->
+  <main id="viewAccount" class="view">
+    <h2 class="page-title">Akaunti</h2>
+    <div id="accountBox" class="account"></div>
+
+    <div id="payBox" class="pay-card hidden">
+      <div class="bar">
+        <h3>Malipo yangu</h3>
+        <button id="refreshMine" type="button" class="ghost sm">Onyesha upya</button>
+      </div>
+      <p class="muted" style="margin:6px 0 10px;font-size:13.5px">Malipo yakiidhinishwa, filamu au series itafunguka yenyewe.</p>
+      <div id="myPayments"><span class="muted">Inapakia...</span></div>
+    </div>
+
+    <div id="passBox" class="pay-card hidden"></div>
+
+    <div id="historyBox" class="pay-card"></div>
+
+    <div id="settingsBox" class="pay-card"></div>
+
+    <div id="themeBox" class="pay-card">
+      <h3>Mandhari</h3>
+      <p class="muted" style="margin:6px 0 0;font-size:13.5px">Chagua muonekano unaoupenda.</p>
+      <div id="themeGrid" class="themes"></div>
+    </div>
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav" aria-label="Menyu kuu">
+  <button data-view="Home" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Mwanzo</button>
+  <button data-view="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Tafuta</button>
+  <button data-view="Chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>Chat</button>
+  <button data-view="Saved">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>Hifadhi</button>
+  <button data-view="Account">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Akaunti</button>
+</nav>
+
+<!-- LOGIN / SIGNUP -->
+<div id="authModal" class="modal hidden">
+  <div class="box">
+    <h2 id="authTitle">Ingia kwenye akaunti</h2>
+    <form id="authForm">
+      <label for="email">Barua pepe</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Nenosiri</label>
+      <input id="password" type="password" minlength="6" autocomplete="current-password" required>
+      <div class="actions-row">
+        <button id="authSubmit" type="submit">Ingia</button>
+        <button id="toggleAuth" type="button" class="ghost">Tengeneza akaunti</button>
+        <button type="button" class="ghost" data-close="authModal">Funga</button>
+      </div>
+    </form>
+    <button id="resetPassword" class="ghost sm" style="margin-top:14px">Nimesahau nenosiri</button>
+  </div>
+</div>
+
+<!-- HARIRI UJUMBE -->
+<div id="editModal" class="modal hidden">
+  <div class="box">
+    <h2>Hariri ujumbe</h2>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Unaweza kuhariri ndani ya dakika 2 tu tangu kutuma.</p>
+    <form id="editForm">
+      <textarea id="editText" maxlength="300" rows="3" style="width:100%;margin-top:10px;padding:12px;background:var(--panel2);color:#fff;border:1px solid var(--border);border-radius:12px;font:inherit"></textarea>
+      <div class="actions-row">
+        <button type="submit" id="editSave">Hifadhi</button>
+        <button type="button" class="ghost" data-close="editModal">Funga</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- WASIFU -->
+<div id="profileModal" class="modal hidden">
+  <div class="box">
+    <h2>Wasifu wangu</h2>
+    <form id="profileForm">
+      <label for="profName">Jina la kuonyesha</label>
+      <input id="profName" maxlength="20" placeholder="Mfano: Prosper">
+      <label>Rangi ya picha yako</label>
+      <div id="avatarPick" class="avs"></div>
+      <div class="actions-row">
+        <button type="submit" id="profSave">Hifadhi</button>
+        <button type="button" class="ghost" data-close="profileModal">Funga</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VIFAA -->
+<div id="deviceModal" class="modal hidden">
+  <div class="box">
+    <h2>Vifaa vingi mno</h2>
+    <p class="muted" style="margin:8px 0 0;font-size:13.5px">
+      Akaunti hii imefikia kikomo cha vifaa. Ondoa kifaa ambacho hukitumii ili uendelee kwenye kifaa hiki.
+    </p>
+    <div id="deviceList" style="margin-top:10px"></div>
+    <div class="actions-row">
+      <button type="button" class="ghost" id="deviceSignOut">Toka</button>
+    </div>
+  </div>
+</div>
+
+<!-- JINA LA CHAT -->
+<div id="nickModal" class="modal hidden">
+  <div class="box">
+    <h2>Jina la chat</h2>
+    <p class="muted" style="margin:8px 0 0;font-size:13.5px">Litaonekana kwa wote. Herufi, namba na nafasi tu (herufi 2 hadi 24).</p>
+    <form id="nickForm">
+      <label for="nickInput">Jina</label>
+      <input id="nickInput" maxlength="24" autocomplete="nickname" required>
+      <div class="actions-row">
+        <button type="submit" id="nickSave">Hifadhi</button>
+        <button type="button" class="ghost" data-close="nickModal">Funga</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- UJUMBE WA CHAT -->
+<div id="msgModal" class="modal hidden">
+  <div class="box">
+    <div class="bar"><h2>Ujumbe</h2><button type="button" class="ghost sm" data-close="msgModal">Funga</button></div>
+    <p id="msgPreview" class="muted" style="margin:10px 0 0;overflow-wrap:anywhere"></p>
+    <div id="msgActions" class="stack-btns"></div>
+  </div>
+</div>
+
+<!-- TAARIFA -->
+<div id="inboxModal" class="modal hidden">
+  <div class="box">
+    <div class="bar"><h2>Taarifa</h2><button type="button" class="ghost sm" data-close="inboxModal">Funga</button></div>
+    <div id="inboxList" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- MAELEZO -->
+<div id="detailModal" class="modal hidden">
+  <div class="box">
+    <div class="bar"><h2 id="detailTitle">Maelezo ya Filamu</h2><button type="button" class="ghost sm" data-close="detailModal">Funga</button></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- MALIPO -->
+<div id="payModal" class="modal hidden">
+  <div class="box">
+    <div class="bar">
+      <h2 id="payTitle">Lipia kutazama</h2>
+      <button type="button" class="ghost sm" data-close="payModal">Funga</button>
+    </div>
+
+    <div class="price-tag" id="payAmount">TSh 0</div>
+    <p class="muted" id="payItemName" style="margin:2px 0 0"></p>
+
+    <div id="payPendingNote" class="note hidden">
+      Una ombi la malipo la hii linalosubiri idhini. Subiri kidogo kisha bonyeza "Onyesha upya" kwenye Akaunti.
+    </div>
+
+    <button id="payPassLink" type="button" class="ghost paypass hidden"></button>
+
+    <div class="paybox">
+      <div class="line"><span class="k">Mtandao</span><span class="v">Tigo Pesa (Mixx by Yas)</span></div>
+      <div class="line">
+        <span class="k">Namba ya malipo</span>
+        <span class="v"><span id="payNumber">0675295764</span>
+          <button type="button" class="ghost sm" id="copyNumber" style="margin-left:8px">Nakili</button></span>
+      </div>
+      <div class="line"><span class="k">Jina</span><span class="v">PROSPER LUPUMKO MGIMBA</span></div>
+      <div class="line"><span class="k">Kiasi</span><span class="v" id="payAmount2">TSh 0</span></div>
+    </div>
+
+    <h3 style="font-family:var(--display);margin:18px 0 0;font-size:17px">Jinsi ya kulipa</h3>
+    <ol class="steps">
+      <li>Fungua huduma ya <b>Tigo Pesa / Mixx by Yas</b> kwenye simu yako.</li>
+      <li>Chagua <b>Tuma pesa</b> (au Lipa kwa namba) kisha andika namba <b>0675295764</b>.</li>
+      <li>Hakikisha jina linalotokea ni <b>Prosper Lupumko Mgimba</b>. Likiwa tofauti, acha.</li>
+      <li>Weka <b>kiasi kamili</b> kilichoandikwa juu, kisha thibitisha kwa PIN yako.</li>
+      <li>Utapokea <b>SMS ya uthibitisho</b>. Nakili <b>namba ya muamala</b> (Transaction ID / Reference).</li>
+      <li>Rudi hapa, bandika namba hiyo kwenye kisanduku hapa chini, kisha bonyeza <b>Tuma malipo</b>.</li>
+      <li>Subiri idhini (kwa kawaida dakika chache). Ikikubaliwa, itafunguka kwenye akaunti yako.</li>
+    </ol>
+
+    <div class="note">
+      Lipa kiasi kamili. Namba ya muamala hutumika mara moja tu, kwa hiyo usitumie ya zamani wala ya mtu mwingine.
+      Ukikosea namba, wasiliana na admin.
+    </div>
+
+    <a class="wa" href="https://wa.me/255675295764?text=Habari%2C%20nahitaji%20msaada%20wa%20malipo%20ya%20Prosper%20Movies." target="_blank" rel="noopener">
+      Una tatizo la malipo? Wasiliana nasi WhatsApp
+    </a>
+
+    <form id="payForm">
+      <label for="txCode">Namba ya muamala (kutoka SMS)</label>
+      <input id="txCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="Mfano: MP260101ABC123" maxlength="29" required>
+      <div class="actions-row">
+        <button id="paySubmit" type="submit">Tuma malipo</button>
+        <button type="button" class="ghost" data-close="payModal">Funga</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div id="playerModal" class="modal hidden">
+  <div class="box wide">
+    <div class="bar">
+      <h2 id="playerTitle">Kicheza Video</h2>
+      <button type="button" class="ghost sm" id="closePlayer">Funga</button>
+    </div>
+
+    <div id="serverRow" class="chips" style="margin:14px 0 12px">
+      <button type="button" class="chip" id="src1">Server 1</button>
+      <button type="button" class="chip" id="src2">Server 2</button>
+      <button type="button" class="chip" id="src3">Server 3</button>
+      <button type="button" class="chip" id="customUrlBtn">URL yangu</button>
+    </div>
+
+    <iframe id="playerFrame" class="player" title="Kicheza video" frameborder="0" allowfullscreen
+      style="margin-top:12px"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div id="pwrap" class="pwrap" style="display:none">
+      <video id="playerVideo" playsinline disablePictureInPicture></video>
+      <div id="pHint" class="phint hidden"></div>
+
+      <div id="pc" class="pc show">
+        <div class="ptop">
+          <button type="button" id="pBackBtn" aria-label="Toka skrini nzima">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <span class="ttl" id="pTitle"></span>
+          <button type="button" id="pMute" aria-label="Sauti"></button>
+          <button type="button" id="pSpeed" class="spd" aria-label="Kasi">1x</button>
+          <button type="button" id="pQual" class="spd hidden" aria-label="Ubora"></button>
+        </div>
+
+        <div class="pmid">
+          <button type="button" id="pBack" aria-label="Rudi sekunde 10">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg><span>10</span>
+          </button>
+          <button type="button" id="pPlay" class="big" aria-label="Cheza au simamisha"></button>
+          <button type="button" id="pFwd" aria-label="Ruka sekunde 10">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-9-9 9 9 0 016.4 2.6L21 8"/><path d="M21 3v5h-5"/></svg><span>10</span>
+          </button>
+        </div>
+
+        <div class="pbot">
+          <div class="pseek">
+            <span id="pCur">0:00</span>
+            <input type="range" id="pSeek" min="0" max="1000" step="1" value="0" aria-label="Mahali pa video">
+            <span id="pDur">0:00</span>
+          </div>
+          <div class="prow">
+            <div class="g">
+              <button type="button" id="pCC" class="hidden" aria-label="Manukuu">CC</button>
+              <button type="button" id="pSleep" aria-label="Kipima muda cha kulala">🌙</button>
+              <button type="button" id="pIntro" class="hidden" aria-label="Ruka intro">Ruka intro</button>
+            </div>
+            <div class="g">
+              <button type="button" id="pNext" class="hidden" aria-label="Ep inayofuata">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l9 7-9 7zM17 5h2v14h-2z"/></svg>
+              </button>
+              <button type="button" id="pFull" aria-label="Skrini nzima">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adBelow" class="adbox hidden">
+      <small>Tangazo</small>
+      <iframe id="adBelowFrame" title="Tangazo" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no"></iframe>
+    </div>
+
+    <div id="episodePanel" class="hidden" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="app.js?v=3"></script>
+
+</body>
+</html>
