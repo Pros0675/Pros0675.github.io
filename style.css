@@ -725,3 +725,123 @@ h2 small, .hlabel small{ color: var(--muted); -webkit-text-fill-color: var(--mut
 #heroTitle{cursor:pointer}
 .hero .btn-info.saved{color:var(--gold);border-color:var(--gold)}
 .btn-info.saved svg{fill:currentColor}
+
+
+/* ===== ProsperMovies premium polish v1 =====
+   Presentation-only overrides; no application logic or service integrations changed.
+*/
+:root {
+  --pm-glass: rgba(var(--nav-rgb), .82);
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .20);
+}
+
+.topbar { border-bottom-color: rgba(255,255,255,.075); }
+
+.hero {
+  isolation: isolate;
+  border: 1px solid rgba(255,255,255,.075);
+  box-shadow: 0 22px 56px rgba(0,0,0,.42), 0 0 64px rgba(var(--acc-rgb),.11);
+}
+
+.hero-tag {
+  border: 1px solid rgba(255,255,255,.15);
+  box-shadow: 0 5px 18px rgba(0,0,0,.12);
+}
+
+.btn-play { box-shadow: 0 9px 25px rgba(255,200,87,.17); }
+.btn-info { border: 1px solid rgba(255,255,255,.2); }
+
+.qchip {
+  min-height: 76px;
+  border-color: rgba(255,255,255,.10);
+  background: linear-gradient(145deg, rgba(var(--acc-rgb),.10), transparent 75%), var(--panel);
+  transition: transform .18s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.qchip b { filter: drop-shadow(0 3px 8px rgba(0,0,0,.22)); }
+
+@media (hover:hover) {
+  .qchip:hover {
+    transform: translateY(-3px);
+    border-color: rgba(var(--acc-rgb),.48);
+    box-shadow: 0 10px 24px rgba(0,0,0,.20);
+  }
+}
+
+.card .poster {
+  border-color: rgba(255,255,255,.11);
+  box-shadow: 0 10px 28px rgba(0,0,0,.32);
+}
+.card:focus-visible .poster { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.nav {
+  background: var(--pm-glass);
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 16px 44px rgba(0,0,0,.42), 0 0 32px rgba(var(--acc-rgb),.11);
+}
+.nav button.on { box-shadow: 0 6px 18px rgba(var(--acc-rgb),.25); }
+
+.seeall { transition: background .2s ease, border-color .2s ease, transform .18s ease; }
+@media (hover:hover) {
+  .seeall:hover {
+    background: rgba(var(--acc-rgb),.12);
+    border-color: rgba(var(--acc-rgb),.5);
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width:560px) {
+  body { padding-bottom: calc(102px + env(safe-area-inset-bottom)); }
+  .topbar { padding-left: 16px; padding-right: 16px; }
+  .logo { font-size: clamp(19px, 5.2vw, 23px); gap: 8px; }
+  .logo svg { width: 30px; height: 30px; flex: none; }
+
+  .hero {
+    min-height: clamp(430px, 69svh, 520px);
+    margin: 0 10px;
+    border-radius: 26px;
+  }
+  .hero-bg { background-position: center 22%; }
+  .hero-body { padding: 20px 18px 22px; }
+  .hero h1 { font-size: clamp(32px, 9vw, 44px); max-width: 12ch; }
+  .hero p { max-width: 34ch; font-size: 14px; }
+  .hero .actions { gap: 9px; }
+  .btn-play, .btn-info { min-height: 48px; padding: 12px 17px; font-size: 15px; }
+
+  .qchips { gap: 9px; padding: 13px 16px 0; }
+  .qchip { min-width: 0; padding: 10px 7px; border-radius: 19px; font-size: 13px; }
+
+  .rail { gap: 11px; padding-left: 16px; padding-right: 16px; }
+  .rail .card { flex-basis: clamp(142px, 42vw, 176px); }
+  .grid, .tiles { gap: 12px; padding-left: 16px; padding-right: 16px; }
+  h2 { font-size: 21px; }
+
+  .nav {
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    padding: 6px;
+    border-radius: 24px;
+  }
+  .nav button { min-height: 58px; font-size: 11px; }
+  .nav button svg { width: 21px; height: 21px; }
+}
+
+@media (max-width:360px) {
+  .hero { min-height: 420px; }
+  .hero-body { padding-left: 15px; padding-right: 15px; }
+  .btn-play, .btn-info { padding-left: 13px; padding-right: 13px; font-size: 14px; }
+  .nav button { font-size: 10px; padding-left: 2px; padding-right: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
