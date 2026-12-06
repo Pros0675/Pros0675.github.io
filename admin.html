@@ -2196,11 +2196,17 @@ async function runChecks() {
   }
   await version("index.html", [
     ['id="viewChat"', "Chat"], ['id="bellBtn"', "Taarifa"], ["pm_theme", "Mandhari"],
-    ['id="adLayer"', "Matangazo ya kicheza"], ["icon-180.png", "icon za iPhone"], ["favicon.ico", "favicon"], ["function goHash", "viungo vya haraka"], ["pm_notif", "mipangilio ya arifa"], ["function passActive", "kifurushi"], ["function renderStars", "ukadiriaji"], ["function deviceGate", "kikomo cha vifaa"], ["function loadConnections", "connection"], ["function sendChatText", "stika na jibu"], ["function loadRequests", "maombi"]
+    ['id="adLayer"', "Matangazo ya kicheza"], ["icon-180.png", "icon za iPhone"], ["favicon.ico", "favicon"]
+  ]);
+  /* Code ya app sasa iko kwenye app.js, si ndani ya index.html */
+  await version("app.js", [
+    ["function goHash", "viungo vya haraka"], ["pm_notif", "mipangilio ya arifa"], ["function passActive", "kifurushi"],
+    ["function renderStars", "ukadiriaji"], ["function deviceGate", "kikomo cha vifaa"], ["function loadConnections", "connection"],
+    ["function sendChatText", "stika na jibu"], ["function loadRequests", "maombi"]
   ]);
   await version("series-admin.html", [["q720", "ubora wa video"], ["subs/", "manukuu"], ["connection", "connection"], ["releaseAt", "tarehe ya kutoka"]]);
   await version("connection-admin.html", [["connectionSecrets", "connection"], ["seriesLink", "kiungo cha series"]]);
-  await version("sw.js", [["pm-v8", "toleo la sw.js"], ["notificationclick", "arifa"]]);
+  await version("sw.js", [["pm-v", "toleo la sw.js"], ["notificationclick", "arifa"]]);
 
   /* 3. Manifest */
   try {
