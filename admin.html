@@ -759,6 +759,11 @@
       </p>
       <button type="button" id="exportBtn">Pakua nakala (JSON)</button>
 
+      <h3 style="margin-top:24px">Kagua links za video</h3>
+      <p class="muted">Inajaribu kila link ya video (filamu, series na connection) na kukuonyesha zilizokufa. YouTube inakaguliwa kupitia picha yake; .mp4 na Dropbox zinajaribiwa kwa kupakia video. Links za tovuti nyingine hazikaguliwi.</p>
+      <button type="button" id="checkLinksBtn">Kagua links sasa</button>
+      <div id="linkReport" style="margin-top:12px"></div>
+
       <h3 style="margin-top:24px">Vifaa kwa akaunti</h3>
       <p class="muted">Kuzuia watu kushiriki akaunti moja. Admin hawahusiki na kikomo hiki.</p>
       <div class="field">
@@ -1702,6 +1707,141 @@ $("exportBtn").addEventListener("click", async () => {
   } catch (error) {
     showMessage(getErrorMessage(error), true);
   }
+});
+
+/* ---------- KAGUA LINKS ZA VIDEO ---------- */
+function ytIdOf(u) {
+  const m = u.match(/youtube\.com\/embed\/([\w-]{11})/) || u.match(/youtube\.com\/watch\?v=([\w-]{11})/) || u.match(/youtu\.be\/([\w-]{11})/);
+  return m ? m[1] : "";
+}
+
+function probeImage(src) {
+  return new Promise(res => {
+    const img = new Image();
+    const t = setTimeout(() => res("slow"), 12000);
+    img.onload = () => { clearTimeout(t); res(img.naturalWidth > 120 ? "ok" : "bad"); };
+    img.onerror = () => { clearTimeout(t); res("bad"); };
+    img.src = src;
+  });
+}
+
+function probeVideo(src) {
+  return new Promise(res => {
+    const v = document.createElement("video");
+    v.preload = "metadata"; v.muted = true;
+    let done = false, t = null;
+    const end = r => {
+      if (done) return;
+      done = true; clearTimeout(t);
+      v.removeAttribute("src");
+      try { v.load(); } catch (e) {}
+      res(r);
+    };
+    t = setTimeout(() => end("slow"), 15000);
+    v.onloadedmetadata = () => end("ok");
+    v.onerror = () => end("bad");
+    v.src = src;
+  });
+}
+
+async function probeUrl(url) {
+  const id = ytIdOf(url);
+  if (id) return probeImage("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg");
+  const dbx = url.includes("dropbox.com");
+  let src = url;
+  if (dbx) src = url.replace("www.dropbox.com", "dl.dropboxusercontent.com").replace("?dl=0", "").replace("&dl=0", "");
+  if (dbx || /\.(mp4|webm|m4v)(\?|$)/i.test(src)) return probeVideo(src);
+  return "unknown";
+}
+
+async function collectVideoLinks() {
+  const links = [];
+  const push = (kind, title, label, url) => {
+    url = (url || "").trim();
+    if (url) links.push({ kind, title: title || "Bila jina", label, url });
+  };
+  const secret = async (col, id) => {
+    try { const s = await db.collection(col).doc(id).get(); return s.exists ? s.data() : {}; }
+    catch (e) { return {}; }
+  };
+  const [ms, ss, cs] = await Promise.all([
+    db.collection("movies").get(),
+    db.collection("series").get(),
+    db.collection("connections").get().catch(() => ({ docs: [] }))
+  ]);
+  for (const d of ms.docs) {
+    const m = d.data();
+    const s = m.price > 0 ? await secret("movieSecrets", d.id) : m;
+    push("Filamu", m.title, "Kawaida", s.videoUrl);
+    push("Filamu", m.title, "720p", s.video720);
+    push("Filamu", m.title, "480p", s.video480);
+  }
+  const episodes = async (kind, col, d) => {
+    const x = d.data(), paid = x.price > 0;
+    const urls = paid ? ((await secret(col, d.id)).urls || {}) : {};
+    (x.seasons || []).forEach(sn => (sn.episodes || []).forEach(ep => {
+      const k = sn.number + "_" + ep.number;
+      const name = (sn.kind === "connection" ? (sn.label || "Connection") : "Season " + sn.number) + " · E" + ep.number;
+      const t = (x.title || "Bila jina") + " (" + name + ")";
+      push(kind, t, "Kawaida", paid ? urls[k] : ep.videoUrl);
+      push(kind, t, "720p", paid ? urls[k + "_720"] : ep.q720);
+      push(kind, t, "480p", paid ? urls[k + "_480"] : ep.q480);
+    }));
+  };
+  for (const d of ss.docs) await episodes("Series", "seriesSecrets", d);
+  for (const d of cs.docs) await episodes("Connection", "connectionSecrets", d);
+  return links;
+}
+
+$("checkLinksBtn").addEventListener("click", async () => {
+  if (!isAdmin) return;
+  const btn = $("checkLinksBtn"), box = $("linkReport");
+  btn.disabled = true;
+  box.replaceChildren();
+  const status = document.createElement("p");
+  status.className = "muted";
+  box.append(status);
+  try {
+    status.textContent = "Napakua orodha ya links...";
+    const links = await collectVideoLinks();
+    if (!links.length) { status.textContent = "Hakuna links za video za kukagua."; return; }
+
+    const res = { ok: 0, bad: [], slow: [], unknown: 0 };
+    let next = 0, done = 0;
+    const worker = async () => {
+      while (next < links.length) {
+        const l = links[next++];
+        const r = await probeUrl(l.url);
+        if (r === "ok") res.ok++;
+        else if (r === "bad") res.bad.push(l);
+        else if (r === "slow") res.slow.push(l);
+        else res.unknown++;
+        status.textContent = "Inakagua " + (++done) + " / " + links.length + "...";
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+
+    status.textContent = "Imekamilika: " + res.ok + " zinafanya kazi, " + res.bad.length + " zimekufa, " +
+      res.slow.length + " ni polepole mno, " + res.unknown + " hazijakaguliwa (tovuti nyingine).";
+
+    const rows = (arr, icon) => arr.forEach(l => {
+      const row = document.createElement("div");
+      row.style.cssText = "padding:10px 12px;margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--panel-light);font-size:14px;word-break:break-all";
+      const head = document.createElement("div");
+      head.style.fontWeight = "700";
+      head.textContent = icon + " " + l.kind + ": " + l.title + " · " + l.label;
+      const u = document.createElement("div");
+      u.className = "muted";
+      u.style.cssText = "font-size:12px;margin-top:4px";
+      u.textContent = l.url;
+      row.append(head, u);
+      box.append(row);
+    });
+    rows(res.bad, "❌");
+    rows(res.slow, "⚠️");
+  } catch (error) {
+    showMessage(getErrorMessage(error), true);
+  } finally { btn.disabled = false; }
 });
 
 async function loadAdsAdmin() {
