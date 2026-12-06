@@ -85,6 +85,7 @@
     <input id="gPassword" type="password" placeholder="Nenosiri" minlength="6" autocomplete="current-password" required>
     <button id="gSubmit" type="submit">Ingia</button>
     <button id="gToggle" type="button" class="ghost">Tengeneza akaunti</button>
+    <button id="gGoogle" type="button" class="ghost" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.2-7.7 2.2-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Endelea na Google</button>
     <button id="gReset" type="button" class="ghost sm">Nimesahau nenosiri</button>
   </form>
   <div class="footlinks"><a href="privacy.html">Faragha</a><a href="terms.html">Masharti</a></div>
@@ -220,6 +221,7 @@
     <div id="seriesGrid" class="rail"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 
     <div class="sechead"><h2>Connection</h2><button type="button" class="seeall" data-browse="connections">Ona zote ›</button></div>
+    <p class="muted" style="margin:-2px 18px 10px;font-size:13px">Video zinazojitegemea: filamu fupi au sehemu zinazounganisha hadithi za series.</p>
     <div id="connGrid" class="rail"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 
     <h2>Makundi</h2>
@@ -385,6 +387,25 @@
       </div>
     </form>
     <button id="resetPassword" class="ghost sm" style="margin-top:14px">Nimesahau nenosiri</button>
+    <button id="authGoogle" type="button" class="ghost" style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.2-7.7 2.2-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Endelea na Google</button>
+  </div>
+</div>
+
+<!-- FUTA AKAUNTI -->
+<div id="deleteModal" class="modal hidden">
+  <div class="box">
+    <h2>Futa akaunti</h2>
+    <p class="muted" style="font-size:13.5px;line-height:1.5">Hatua hii haiwezi kurudishwa. Itafutwa historia ya kutazama, ulivyohifadhi, uliowazuia na wasifu wako. Filamu ulizolipia hazitarudishwa. Rekodi za malipo, ujumbe wa chat na jina la chat vinabaki.</p>
+    <form id="deleteForm">
+      <div id="deletePwRow">
+        <label for="deletePw">Nenosiri lako (kuthibitisha)</label>
+        <input id="deletePw" type="password" autocomplete="current-password">
+      </div>
+      <div class="actions-row">
+        <button id="deleteGo" type="submit" style="background:var(--danger);color:#2a0a12">Futa akaunti</button>
+        <button type="button" class="ghost" data-close="deleteModal">Sitaki</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -617,7 +638,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 
 </body>
 </html>
