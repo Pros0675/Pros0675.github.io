@@ -1,5 +1,5 @@
 /* Prosper Movies service worker: mtandao kwanza, akiba kama hakuna intaneti */
-const VER = "pm-v11";
+const VER = "pm-v12";
 const SHELL = ["./", "index.html", "style.css?v=6", "manifest.json", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
