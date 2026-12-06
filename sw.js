@@ -1,6 +1,6 @@
 /* Prosper Movies service worker: mtandao kwanza, akiba kama hakuna intaneti */
-const VER = "pm-v10";
-const SHELL = ["./", "index.html", "style.css?v=5", "manifest.json", "icons/icon-192.png"];
+const VER = "pm-v11";
+const SHELL = ["./", "index.html", "style.css?v=6", "manifest.json", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
