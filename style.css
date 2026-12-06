@@ -801,7 +801,7 @@ h2 small, .hlabel small{ color: var(--muted); -webkit-text-fill-color: var(--mut
   .logo svg { width: 30px; height: 30px; flex: none; }
 
   .hero {
-    min-height: clamp(430px, 69svh, 520px);
+    min-height: clamp(380px, 58svh, 450px);
     margin: 0 10px;
     border-radius: 26px;
   }
@@ -854,12 +854,21 @@ h2 small, .hlabel small{ color: var(--muted); -webkit-text-fill-color: var(--mut
   bottom: auto;
 }
 
-/* Safu yenye kadi 1 au 2 tu (mf. series chache): zijaze upana badala ya kuacha nafasi tupu */
-@media (max-width: 959px) {
-  .rail:not(:has(> .card:nth-child(3))) > .card {
-    flex: 1 1 0;
-    min-width: 142px;
-    max-width: 240px;
+/* Safu yenye kadi chache (mf. series): zijaze upana badala ya kuacha nafasi tupu.
+   Simu: kadi 1-2 | Tablet: 1-3 | Kompyuta: 1-4 (nyingi zaidi zinaserereka kama kawaida) */
+@media (max-width: 560px) {
+  .rail:not(#contGrid):not(:has(> .card:nth-child(3))) > .card {
+    flex: 1 1 0; min-width: 142px; max-width: 240px;
+  }
+}
+@media (min-width: 561px) and (max-width: 959px) {
+  .rail:not(#contGrid):not(:has(> .card:nth-child(4))) > .card {
+    flex: 1 1 0; min-width: 150px; max-width: 240px;
+  }
+}
+@media (min-width: 960px) {
+  .rail:not(#contGrid):not(:has(> .card:nth-child(5))) > .card {
+    flex: 1 1 0; min-width: 160px; max-width: 220px;
   }
 }
 
