@@ -81,7 +81,12 @@ function friendlyError(error) {
     "auth/wrong-password": "Barua pepe au nenosiri si sahihi.",
     "auth/invalid-credential": "Barua pepe au nenosiri si sahihi.",
     "auth/too-many-requests": "Majaribio yamezidi. Jaribu tena baadaye.",
-    "permission-denied": "Huna ruhusa ya kufanya kitendo hiki."
+    "permission-denied": "Huna ruhusa ya kufanya kitendo hiki.",
+    "auth/requires-recent-login": "Ingia tena kisha ujaribu.",
+    "auth/popup-blocked": "Browser imezuia dirisha la Google. Liruhusu kisha ujaribu tena.",
+    "auth/unauthorized-domain": "Tovuti hii haijaruhusiwa kwenye Firebase (Authorized domains).",
+    "auth/operation-not-allowed": "Kuingia kwa Google bado hakujawashwa kwenye Firebase.",
+    "auth/account-exists-with-different-credential": "Barua pepe hii tayari ina akaunti kwa njia nyingine. Ingia kwa nenosiri."
   };
   return messages[error.code] || error.message || "Hitilafu imetokea.";
 }
@@ -421,6 +426,80 @@ $("authForm").addEventListener("submit", async e => {
   finally { $("authSubmit").disabled = false; }
 });
 
+/* ---------- KUINGIA KWA GOOGLE ---------- */
+async function googleSignIn(btn) {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  if (btn) btn.disabled = true;
+  try {
+    await auth.signInWithPopup(provider);
+    closeModal("authModal");
+  } catch (err) {
+    if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+      try { await auth.signInWithRedirect(provider); return; } catch (e2) { err = e2; }
+    }
+    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      showMessage(friendlyError(err), true);
+    }
+  } finally { if (btn) btn.disabled = false; }
+}
+$("gGoogle").addEventListener("click", e => googleSignIn(e.currentTarget));
+$("authGoogle").addEventListener("click", e => googleSignIn(e.currentTarget));
+auth.getRedirectResult().catch(err => {
+  if (err && err.code !== "auth/popup-closed-by-user") showMessage(friendlyError(err), true);
+});
+
+/* ---------- FUTA AKAUNTI ---------- */
+function isGoogleUser(u) {
+  return !!u && u.providerData.some(p => p.providerId === "google.com");
+}
+
+function openDeleteAccount() {
+  if (!currentUser) return;
+  $("deletePwRow").classList.toggle("hidden", isGoogleUser(currentUser));
+  $("deletePw").value = "";
+  $("deleteGo").disabled = false;
+  openModal("deleteModal");
+}
+
+async function deleteAllIn(ref) {
+  const snap = await ref.get();
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = db.batch();
+    snap.docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  }
+}
+
+$("deleteForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const user = currentUser;
+  if (!user) return;
+  const google = isGoogleUser(user);
+  const pw = $("deletePw").value;
+  if (!google && !pw) return showMessage("Andika nenosiri lako kuthibitisha.", true);
+  $("deleteGo").disabled = true;
+  try {
+    // 1) Thibitisha tena (Firebase inahitaji hivyo kabla ya kufuta akaunti)
+    if (google) await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    else await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pw));
+
+    // 2) Futa data yako
+    const base = db.collection("users").doc(user.uid);
+    for (const sub of ["savedMovies", "progress", "watched", "blocked"]) await deleteAllIn(base.collection(sub));
+    await db.collection("profiles").doc(user.uid).delete().catch(() => {});
+
+    // 3) Futa akaunti yenyewe
+    await user.delete();
+    closeModal("deleteModal");
+    showMessage("Akaunti yako imefutwa.");
+  } catch (err) {
+    if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+      showMessage(friendlyError(err), true);
+    }
+  } finally { $("deleteGo").disabled = false; }
+});
+
 $("resetPassword").addEventListener("click", async () => {
   const email = $("email").value.trim();
   if (!email) return showMessage("Andika barua pepe yako kwanza.", true);
@@ -478,7 +557,10 @@ function renderAccount() {
   hist.addEventListener("click", clearHistory);
   const prof = el("button", "ghost", "✏️ Hariri wasifu");
   prof.addEventListener("click", openProfile);
-  stack.append(prof, hist, makeLayoutBtn(), out);
+  const delBtn = el("button", "ghost", "Futa akaunti");
+  delBtn.style.color = "var(--danger)";
+  delBtn.addEventListener("click", openDeleteAccount);
+  stack.append(prof, hist, makeLayoutBtn(), out, delBtn);
 
   const links = el("div", "footlinks");
   links.style.marginTop = "14px";
@@ -754,6 +836,7 @@ function loadInPlayer(url, sub, q) {
     video.muted = prefOn("pm_muted", false);
     video.disablePictureInPicture = true;
     video.oncontextmenu = ev => ev.preventDefault();
+    vidFails = {};
     video.src = r.src;
     applySpeed();
     syncMute();
@@ -832,6 +915,40 @@ $("playerVideo").addEventListener("loadedmetadata", () => {
   if (v.src && v.videoWidth === 0) {
     showMessage("Video hii ina codec ambayo browser haisapoti (H.265?). Ibadilishe kuwa H.264 + AAC.", true);
   }
+});
+
+/* Video ikishindwa kupakia: jaribu ubora mwingine, kisha jaribu tena mara moja */
+let vidFails = {};
+$("playerVideo").addEventListener("error", () => {
+  const v = $("playerVideo");
+  if (!v.getAttribute("src") || !qOpts.length) return;
+  const code = v.error ? v.error.code : 0;
+  if (code === 1) return;                        // tumesimamisha wenyewe
+  const t = v.currentTime || pendingSeek || 0;
+  vidFails[qIdx] = (vidFails[qIdx] || 0) + 1;
+
+  if (navigator.onLine === false) {
+    showMessage("Hakuna intaneti. Rudi mtandaoni kisha ujaribu tena.", true);
+    return;
+  }
+  for (let i = 1; i < qOpts.length; i++) {       // ubora mwingine ambao haujashindwa
+    const n = (qIdx + i) % qOpts.length;
+    if (!vidFails[n]) {
+      qIdx = n; pendingSeek = t;
+      v.src = toEmbedUrl(qOpts[n].url).src;
+      syncQual();
+      v.play().catch(() => {});
+      showMessage("Video imekwama. Nimebadilisha ubora kuwa " + qOpts[n].label + ".");
+      return;
+    }
+  }
+  if (code !== 4 && vidFails[qIdx] === 1) {      // jaribu tena mara moja (mtandao unaweza kuwa umekatika kwa muda)
+    pendingSeek = t;
+    setTimeout(() => { if (v.getAttribute("src")) { v.load(); v.play().catch(() => {}); } }, 1500);
+    showMessage("Naanza tena video...");
+    return;
+  }
+  showMessage("Video hii haipatikani kwa sasa. Jaribu tena baadaye.", true);
 });
 
 /* =====================================================
@@ -1400,12 +1517,45 @@ async function shareItem(item) {
   const data = {
     title: "Prosper Movies",
     text: (item.title || "Filamu") + " kwenye Prosper Movies",
-    url: location.origin + location.pathname.replace(/[^/]*$/, "")
+    url: location.origin + location.pathname.replace(/[^/]*$/, "") + (item && item.id ? "?w=" + encodeURIComponent(item.id) : "")
   };
   try {
     if (navigator.share) await navigator.share(data);
     else { await navigator.clipboard.writeText(data.url); showMessage("Link imenakiliwa."); }
   } catch (e) {}
+}
+
+/* =====================================================
+   KIUNGO CHA KUSHIRIKI: ?w=<id> inafungua filamu moja kwa moja
+===================================================== */
+let deepLinkId = (() => {
+  try {
+    const w = new URLSearchParams(location.search).get("w") || "";
+    return /^[A-Za-z0-9._-]{1,60}$/.test(w) ? w : "";
+  } catch (e) { return ""; }
+})();
+let deepLinkTimer = null;
+
+function clearDeepLink() {
+  deepLinkId = "";
+  clearInterval(deepLinkTimer); deepLinkTimer = null;
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+}
+
+function openDeepLink() {
+  if (!deepLinkId || deepLinkTimer) return;
+  const id = deepLinkId;
+  let tries = 0;
+  deepLinkTimer = setInterval(() => {
+    const it = findItem(id);
+    if (it) {
+      clearDeepLink();
+      openDetailOwn(it, (seriesList.includes(it) || it._conn) ? "series" : "movie");
+    } else if (++tries > 30) {
+      clearDeepLink();
+      showMessage("Hii haipatikani tena kwenye Prosper.", true);
+    }
+  }, 400);
 }
 
 async function clearHistory() {
@@ -2856,6 +3006,7 @@ function enterApp(user) {
   loadProfile();
   loadContent();
   goHash();
+  openDeepLink();
   if ($("viewSaved").classList.contains("active")) loadSaved();
 
   // Intro full-screen kila mara baada ya kuingia
@@ -3369,6 +3520,12 @@ function finishIntroSplash() {
 
 async function showIntroSplash() {
   introDone = false;
+  // Mara moja kwa siku: ukishaiona leo, ruka (pia inaokoa usomaji wa Firestore)
+  try {
+    const today = new Date().toLocaleDateString("sv-SE");
+    if (localStorage.getItem("pm_intro_day") === today) return finishIntroSplash();
+    localStorage.setItem("pm_intro_day", today);
+  } catch (e) {}
   const splash = $("introSplash");
   const vid = $("introVideo");
   const skip = $("introSkip");
