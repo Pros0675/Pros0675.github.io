@@ -845,3 +845,25 @@ h2 small, .hlabel small{ color: var(--muted); -webkit-text-fill-color: var(--mut
     transition-duration: .01ms !important;
   }
 }
+
+/* ===== premium polish v2 ===== */
+
+/* Lebo (Lipia / Bure / Endelea) ihamie juu ili isigongane na maandishi ya poster chini */
+.card .badge{
+  top: 8px;
+  bottom: auto;
+}
+
+/* Safu yenye kadi 1 au 2 tu (mf. series chache): zijaze upana badala ya kuacha nafasi tupu */
+@media (max-width: 959px) {
+  .rail:not(:has(> .card:nth-child(3))) > .card {
+    flex: 1 1 0;
+    min-width: 142px;
+    max-width: 240px;
+  }
+}
+
+/* Kati ya simu na kompyuta (tablet): nafasi ya chini isifichwe na nav inayoelea */
+@media (min-width: 561px) and (max-width: 959px) {
+  body { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+}
